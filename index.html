@@ -1,0 +1,736 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#f6f6fa" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#101218" media="(prefers-color-scheme: dark)">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<title>Individualkurs – Trainingsprotokoll</title>
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAALQAAAC0CAIAAACyr5FlAAAEa0lEQVR42u3dzW4TVxiH8fOeczxjW0iNYiCtqNQsoK3JomxYILfqEtReAVJvjTtgQSrBulWrplVZRDRRQYCpqQKRihM7FH/OOW8XbsWmO0/GmuH53QBo/Hg+nPwd6Xz5jQH+j+UQgDhAHCAOEAeIA8QB4gBxgDhAHABxgDhAHCAOEAeIA8QB4gBxgDgA4gBxgDhAHCAOEAeIA8QB4gBxAMQB4gBxgDhAHCAOEAeIA8QB4gBxAMQB4gBxgDhAHCAOEAeIA8QB4gCIA8SBJfgV/JsiImJUVdWI8BosRVVEjDGqWvo4RCRmWZZl1jmxnLdyEEIwMdoksdbmm4gvuIxsOm2sr585d25ycjJ9/Zo+lhW10Vp3SXLy4kU2GrkkybEPX2QZ88nkw6tXP75+w6dpNp1kk6lYa07hfPhOqTWb1vvx8fFvt28P/3zu0zSvPqSYP1e+OGdsXN767ObNMJvFEMQ54YYjl7uOGDVGn9Znb/7+9datyeDYep9LH8WdOdSYD65cMcbEEBYnDI2Rlzafd56188m4vrZ2vt3ufv9dUquZcsUhIrbmY4xvn1A4c+R6eE2MLklKeEMqoiH0Hz/ZaF/OJhOyyP+B1rkYQv/pE+d9XrdxvrDroq/Xn//yc7PV+ujatRgjNxz5XrI1hN+/3R70ejnekPqCL40P79096j49s/G+ahRDH7mEIap69Kw76PVcfmUUG4eqiIhzh3t7+uABr2q+rPc+1zJW8/F5rdHgtTyN917un6D7lTyX81LyU1kQB4gDxAEQB4gDxAHiAHGAOEAcIA4QB4gDxMEhAHHAMKQ2DKkZUsMwpIZhSA3DkJohNUNqhtQMqRlSM6RmSM2QmiE1Q2qG1AypGVIbhtQMqcGQGvxUFsQB4gBxgDhAHABxgDhAHCAOEAeIA8QB4gBxgDhgGFIX6e0Esrxbt/9+O7rav7i0gjjm47HGKCLlHcpqjKoq1vo0JY6cpisxaowbW1vvXbgw6vfHg4E4Z8p1+hCjITTW1pqt1vDg4K9Hj8Taqi5+C/3tc43x06++XuxWSj2HFGuNiLW2t7Pz8N7dqm5wfGFHcz4abX7+xWanMx4O/z2a5T2mqovaNzudUb//x48/1JrN6t1/+CL3eq1LF+fTqVhb+rfa4v+vOp9OW5cu9nZ+quRlxRZ6VZlntkqXZ1VrbZxnWtGvGClwZW/My93d8+22dS6GUPottap1zhjzcndXeFpZ8rTh0/Rwf89v3/nk+o1qPAGG2Wx/+87h/l6tXleeVpbso1avH9y/f9ztNs+e1RhNiYfUKtaOXr0aHR1VtYyiPwRbnD/Gw+Gbfr/s96Sqehrb5Xf6E9LFMXXem2p8K0alv+3Or+ZNZ8CjLIgDxAHiAIgDxAHiAHGAOEAcIA4QB4gDxAHiAIgDxAHiAHGAOEAcIA4QB4gDxAEQB4gDxAHiAHGAOEAcIA4QB4gDIA4QB4gDxAHiAHGAOEAcIA4QB4gDIA4QB4gDxAHiAHGAOEAcqLh/APRdRakD66PaAAAAAElFTkSuQmCC">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Protokoll">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='9' fill='%233b3f5c'/%3E%3Cg fill='none' stroke='%237ab5d3' stroke-width='2.4' stroke-linecap='round'%3E%3Cpath d='M10 11h12M10 16h12M10 21h7'/%3E%3C/g%3E%3C/svg%3E">
+<style>
+:root{
+  --page:#f6f6fa; --sheet:#ffffff; --field:#f7f8fb; --field-2:#eef1f6;
+  --navy:#3b3f5c; --navy-ink:#ffffff;
+  --ink:#232733; --muted:#767d8d; --line:#e7e9f0;
+  --accent:#4a90b8; --accent-soft:rgba(74,144,184,.13);
+  --violet:#6c63d8; --strip:#eaf4fa;
+  --danger:#d94b3f;
+  --r:16px; --r-sm:11px;
+  --shadow:0 1px 2px rgba(20,24,45,.05), 0 18px 40px -26px rgba(20,24,45,.5);
+}
+@media (prefers-color-scheme: dark){
+  :root{
+    --page:#101218; --sheet:#191c24; --field:#20242e; --field-2:#272c38;
+    --navy:#252a3c; --navy-ink:#eef1f8;
+    --ink:#e9ecf4; --muted:#9099ab; --line:#272c38;
+    --accent:#6cb0d4; --accent-soft:rgba(108,176,212,.16);
+    --violet:#8f88ea; --strip:#1c2733;
+    --shadow:0 1px 2px rgba(0,0,0,.35), 0 18px 40px -26px rgba(0,0,0,.9);
+  }
+}
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{
+  margin:0;background:var(--page);color:var(--ink);
+  font:16px/1.5 -apple-system,BlinkMacSystemFont,"Segoe UI",Inter,Roboto,Helvetica,Arial,sans-serif;
+  padding:18px 14px calc(108px + env(safe-area-inset-bottom));
+  -webkit-font-smoothing:antialiased;
+}
+.sheet{
+  max-width:720px;margin:0 auto;background:var(--sheet);border-radius:var(--r);
+  box-shadow:var(--shadow);overflow:hidden;border:1px solid var(--line);
+}
+
+/* ---------- Kopfband ---------- */
+.band{background:var(--navy);color:var(--navy-ink);padding:17px 20px}
+.band h1{margin:0;font-size:1.02rem;font-weight:700;letter-spacing:-.005em}
+.band p{margin:3px 0 0;font-size:.74rem;letter-spacing:.1em;text-transform:uppercase;opacity:.62}
+
+/* ---------- Datenstreifen ---------- */
+.strip{background:var(--strip);padding:14px 20px 16px;display:grid;grid-template-columns:1fr;gap:12px}
+@media(min-width:520px){ .strip{grid-template-columns:repeat(3,1fr);gap:14px} }
+.strip .lbl{min-height:30px;margin-bottom:4px}   /* gleiche Höhe mit und ohne Mikrofon */
+.micro{font-size:.63rem;font-weight:800;letter-spacing:.13em;text-transform:uppercase;color:var(--accent);margin:0 0 5px}
+.strip input{background:rgba(255,255,255,.75);border-color:transparent}
+@media (prefers-color-scheme: dark){ .strip input{background:rgba(255,255,255,.05)} }
+
+/* ---------- Abschnitte ---------- */
+.body{padding:6px 20px 22px}
+.sec{display:flex;align-items:center;gap:10px;margin:24px 0 0}
+.badge{
+  width:21px;height:21px;border-radius:50%;background:var(--accent);color:#fff;
+  font-size:.68rem;font-weight:800;display:grid;place-items:center;flex:0 0 auto;
+}
+.sec h2{margin:0;font-size:.95rem;font-weight:700;letter-spacing:-.01em;flex:1}
+.sec .mic{margin-left:auto}
+.rule{height:1px;background:var(--line);margin:11px 0 14px}
+
+label{font-weight:600;font-size:.9rem}
+input,textarea{
+  width:100%;font:inherit;color:var(--ink);background:var(--field);
+  border:1.5px solid transparent;border-radius:var(--r-sm);padding:12px 13px;
+  transition:border-color .15s,background .15s,box-shadow .15s;
+}
+textarea{resize:vertical;min-height:104px;line-height:1.6}
+input::placeholder,textarea::placeholder{color:var(--muted);opacity:.8}
+input:focus,textarea:focus{
+  outline:none;background:var(--sheet);border-color:var(--accent);
+  box-shadow:0 0 0 4px var(--accent-soft);
+}
+input[type=date]{appearance:none}
+.hint{font-size:.78rem;color:var(--muted);margin:8px 2px 0;line-height:1.45}
+
+/* ---------- Mikrofon ---------- */
+.mic{
+  flex:0 0 auto;display:inline-grid;place-items:center;width:36px;height:36px;
+  border:0;border-radius:50%;background:var(--field-2);color:var(--muted);
+  cursor:pointer;-webkit-tap-highlight-color:transparent;transition:.15s;
+}
+.mic:hover{color:var(--ink)}
+.mic svg{width:18px;height:18px;fill:currentColor}
+.mic[aria-pressed="true"]{background:var(--danger);color:#fff;animation:ring 1.5s infinite}
+@keyframes ring{
+  0%{box-shadow:0 0 0 0 rgba(217,75,63,.5)}
+  70%{box-shadow:0 0 0 11px rgba(217,75,63,0)}
+  100%{box-shadow:0 0 0 0 rgba(217,75,63,0)}
+}
+.lbl{display:flex;align-items:center;justify-content:space-between;gap:10px;margin:0 0 7px}
+
+/* ---------- Aktionen ---------- */
+.actionbar{
+  position:fixed;left:0;right:0;bottom:0;z-index:30;
+  padding:12px 14px calc(12px + env(safe-area-inset-bottom));
+  background:var(--page);
+  background:color-mix(in srgb, var(--page) 84%, transparent);
+  backdrop-filter:saturate(180%) blur(14px);-webkit-backdrop-filter:saturate(180%) blur(14px);
+  border-top:1px solid var(--line);
+}
+.actionbar .inner{max-width:720px;margin:0 auto;display:flex;gap:10px}
+.btn{font:inherit;font-weight:700;border:0;border-radius:13px;padding:15px 16px;cursor:pointer;transition:.12s;-webkit-tap-highlight-color:transparent}
+.btn:active{transform:translateY(1px)}
+.btn-primary{flex:1;background:var(--navy);color:var(--navy-ink);display:flex;align-items:center;justify-content:center;gap:9px}
+.btn-primary svg{width:17px;height:17px;fill:currentColor}
+.btn-ghost{background:var(--sheet);color:var(--ink);border:1px solid var(--line);width:56px;display:grid;place-items:center}
+.btn-ghost svg{width:19px;height:19px;fill:none;stroke:currentColor;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}
+.links{display:flex;gap:4px;justify-content:center;flex-wrap:wrap;padding:14px 0 0;max-width:720px;margin:0 auto}
+.links button{background:none;border:0;color:var(--muted);font:inherit;font-size:.84rem;padding:8px 12px;border-radius:9px;cursor:pointer}
+.links button:hover{background:var(--field);color:var(--ink)}
+.saved{display:flex;align-items:center;justify-content:center;gap:7px;font-size:.75rem;color:var(--muted);padding:6px 0 0;opacity:0;transition:opacity .3s}
+.saved.on{opacity:1}
+.saved i{width:5px;height:5px;border-radius:50%;background:var(--accent);display:block}
+
+#toast{
+  position:fixed;left:50%;transform:translateX(-50%) translateY(8px);bottom:104px;z-index:40;
+  background:var(--navy);color:#fff;padding:12px 18px;border-radius:12px;font-size:.86rem;font-weight:600;
+  max-width:88vw;text-align:center;opacity:0;pointer-events:none;transition:opacity .22s,transform .22s;
+  box-shadow:0 12px 30px rgba(0,0,0,.3);
+}
+#toast.show{opacity:1;transform:translateX(-50%) translateY(0)}
+</style>
+</head>
+<body>
+
+<div class="sheet">
+  <div class="band">
+    <h1>Individualkurs</h1>
+    <p>Trainingsprotokoll</p>
+  </div>
+
+  <div class="strip">
+    <div>
+      <div class="lbl"><p class="micro" style="margin:0">Datum</p></div>
+      <input type="date" id="datum">
+    </div>
+    <div>
+      <div class="lbl"><p class="micro" style="margin:0">Reiter</p><button class="mic" data-for="reiter" type="button" aria-label="Reiter diktieren" style="width:30px;height:30px"></button></div>
+      <input type="text" id="reiter" placeholder="Name" autocomplete="off">
+    </div>
+    <div>
+      <div class="lbl"><p class="micro" style="margin:0">Pferd</p><button class="mic" data-for="pferd" type="button" aria-label="Pferd diktieren" style="width:30px;height:30px"></button></div>
+      <input type="text" id="pferd" placeholder="Name des Pferdes" autocomplete="off">
+    </div>
+  </div>
+
+  <div class="body">
+    <div class="sec"><span class="badge">1</span><h2>Beobachtungen / Probleme</h2><button class="mic" data-for="beobachtungen" type="button" aria-label="Beobachtungen diktieren"></button></div>
+    <div class="rule"></div>
+    <textarea id="beobachtungen" rows="4" placeholder="Was ist heute aufgefallen?"></textarea>
+
+    <div class="sec"><span class="badge">2</span><h2>Ziele</h2><button class="mic" data-for="ziele" type="button" aria-label="Ziele diktieren"></button></div>
+    <div class="rule"></div>
+    <textarea id="ziele" rows="4" placeholder="Ein Ziel pro Zeile"></textarea>
+    <p class="hint">Jede Zeile wird im PDF zu einem eigenen Listeneintrag.</p>
+
+    <div class="sec"><span class="badge">3</span><h2>Maßnahmen / Übungen</h2><button class="mic" data-for="massnahmen" type="button" aria-label="Maßnahmen diktieren"></button></div>
+    <div class="rule"></div>
+    <textarea id="massnahmen" rows="4" placeholder="Eine Übung pro Zeile"></textarea>
+
+    <div class="sec"><span class="badge">4</span><h2>Notizen</h2><button class="mic" data-for="notizen" type="button" aria-label="Notizen diktieren"></button></div>
+    <div class="rule"></div>
+    <textarea id="notizen" rows="5"></textarea>
+    <p class="hint" id="michint"></p>
+
+    <div class="sec" style="margin-top:28px"><span class="badge" style="background:var(--violet)">@</span><h2>E-Mail-Empfänger</h2></div>
+    <div class="rule"></div>
+    <input type="email" id="empfaenger" placeholder="name@beispiel.de" autocomplete="email" inputmode="email">
+    <p class="hint">Optional – wird gemerkt und beim Versand vorausgefüllt.</p>
+  </div>
+</div>
+
+<div class="links">
+  <button type="button" id="btn-preview">Vorschau</button>
+  <button type="button" id="btn-save">Nur speichern</button>
+  <button type="button" id="btn-clear">Leeren</button>
+</div>
+<div class="saved" id="saved"><i></i>gespeichert</div>
+
+<div class="actionbar"><div class="inner">
+  <button class="btn btn-primary" id="btn-send" type="button">
+    <svg viewBox="0 0 24 24"><path d="M3.4 20.4 21.85 12.5a.6.6 0 0 0 0-1.1L3.4 3.6a.6.6 0 0 0-.83.66L4 11l10 1-10 1-1.43 6.74a.6.6 0 0 0 .83.66z"/></svg>
+    <span>PDF erstellen &amp; senden</span>
+  </button>
+  <button class="btn btn-ghost" id="btn-save2" type="button" aria-label="PDF speichern">
+    <svg viewBox="0 0 24 24"><path d="M12 3v12m0 0 4-4m-4 4-4-4M4 17v2a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-2"/></svg>
+  </button>
+</div></div>
+
+<div id="toast" role="status" aria-live="polite"></div>
+
+<script id="pdfcore">
+/* ==========================================================================
+   PDF-Kern – erzeugt ein A4-PDF komplett im Browser, ohne externe Bibliothek.
+   Bewusst ohne DOM-Zugriffe, damit der Teil separat testbar bleibt.
+   ========================================================================== */
+var W_REG = [0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,278,278,355,556,556,889,667,191,333,333,389,584,278,333,278,278,556,556,556,556,556,556,556,556,556,556,278,278,584,584,584,556,1015,667,667,722,722,667,611,778,722,278,500,667,556,833,722,778,667,778,722,667,611,722,667,944,667,667,611,278,278,278,469,556,333,556,556,500,556,556,278,556,556,222,222,500,222,833,556,556,556,556,333,500,278,556,500,722,500,500,500,334,260,334,584,350,556,350,222,556,333,1000,556,556,333,1000,667,333,1000,350,611,350,350,222,222,333,333,350,556,1000,333,1000,500,333,944,350,500,667,278,333,556,556,556,556,260,556,333,737,370,556,584,333,737,333,400,584,333,333,333,556,537,278,333,333,365,556,834,834,834,611,667,667,667,667,667,667,1000,722,667,667,667,667,278,278,278,278,722,722,778,778,778,778,778,584,778,722,722,722,722,667,667,611,556,556,556,556,556,556,889,500,556,556,556,556,278,278,278,278,556,556,556,556,556,556,556,584,611,556,556,556,556,500,556,500];
+var W_BOLD = [0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,278,333,474,556,556,889,722,238,333,333,389,584,278,333,278,278,556,556,556,556,556,556,556,556,556,556,333,333,584,584,584,611,975,722,722,722,722,667,611,778,722,278,556,722,611,833,722,778,667,778,722,667,611,722,667,944,667,667,611,333,278,333,584,556,333,556,611,556,611,556,333,611,611,278,278,556,278,889,611,611,611,611,389,556,333,611,556,778,556,556,500,389,280,389,584,350,556,350,278,556,500,1000,556,556,333,1000,667,333,1000,350,611,350,350,278,278,500,500,350,556,1000,333,1000,556,333,944,350,500,667,278,333,556,556,556,556,280,556,333,737,370,556,584,333,737,333,400,584,333,333,333,611,556,278,333,333,365,556,834,834,834,611,722,722,722,722,722,722,1000,722,667,667,667,667,278,278,278,278,722,722,778,778,778,778,778,584,778,722,722,722,722,667,667,611,556,556,556,556,556,556,889,556,556,556,556,556,278,278,278,278,611,611,611,611,611,611,611,584,611,611,611,611,611,556,611,556];
+
+/* Unicode -> WinAnsi für Zeichen oberhalb von Latin-1 */
+var WIN_EXTRA = {8364:128,8218:130,402:131,8222:132,8230:133,8224:134,8225:135,710:136,8240:137,
+  352:138,8249:139,338:140,381:142,8216:145,8217:146,8220:147,8221:148,8226:149,8211:150,8212:151,
+  732:152,8482:153,353:154,8250:155,339:156,382:158,376:159};
+
+function toWinAnsi(str){
+  var out = "";
+  for (var i=0;i<str.length;i++){
+    var c = str.charCodeAt(i);
+    if (c === 10) { out += "\n"; continue; }   // Absatz bleibt erhalten (wird in wrap() aufgelöst)
+    if (c === 13) continue;
+    if (c === 9) { out += "    "; continue; }
+    if (c < 256 && c >= 32) { out += String.fromCharCode(c); continue; }
+    if (WIN_EXTRA[c] !== undefined) { out += String.fromCharCode(WIN_EXTRA[c]); continue; }
+    out += "?";
+  }
+  return out;
+}
+function pdfStr(winStr){
+  return "(" + winStr.replace(/[\\()]/g, function(m){ return "\\" + m; })
+                     .replace(/\r/g, "\\r").replace(/\n/g, "\\n") + ")";
+}
+function widthOf(winStr, bold, size){
+  var tbl = bold ? W_BOLD : W_REG, w = 0;
+  for (var i=0;i<winStr.length;i++){ w += tbl[winStr.charCodeAt(i)] || 500; }
+  return w * size / 1000;
+}
+/* Zeilenumbruch: respektiert vorhandene Zeilenumbrüche, bricht auf maxW um */
+function wrap(winStr, bold, size, maxW){
+  var out = [];
+  var paras = winStr.replace(/\r\n?/g, "\n").split("\n");
+  for (var p=0;p<paras.length;p++){
+    var words = paras[p].split(/ +/), line = "";
+    if (paras[p].trim() === "") { out.push(""); continue; }
+    for (var i=0;i<words.length;i++){
+      var word = words[i];
+      while (widthOf(word, bold, size) > maxW){          /* extrem lange Wörter hart trennen */
+        var cut = 1;
+        while (cut < word.length && widthOf(word.slice(0,cut+1), bold, size) <= maxW) cut++;
+        if (line) { out.push(line); line = ""; }
+        out.push(word.slice(0,cut));
+        word = word.slice(cut);
+      }
+      var probe = line ? line + " " + word : word;
+      if (widthOf(probe, bold, size) <= maxW) { line = probe; }
+      else { if (line) out.push(line); line = word; }
+    }
+    out.push(line);
+  }
+  return out;
+}
+function pad2(n){ return (n<10?"0":"") + n; }
+function pdfDate(dt){
+  var off = -dt.getTimezoneOffset(), sign = off < 0 ? "-" : "+";
+  off = Math.abs(off);
+  return "D:" + dt.getFullYear() + pad2(dt.getMonth()+1) + pad2(dt.getDate()) +
+    pad2(dt.getHours()) + pad2(dt.getMinutes()) + pad2(dt.getSeconds()) +
+    sign + pad2(Math.floor(off/60)) + "'" + pad2(off%60) + "'";
+}
+
+/* d = {datum, reiter, pferd, beobachtungen, ziele, massnahmen, notizen} */
+function buildProtokollPDF(d){
+  var PW = 595.28, PH = 841.89;
+  var PAD = 26;                       // Rand um die Dokumentkarte
+  var SX = PAD, SW = PW - 2*PAD;      // Karte
+  var IN = 26;                        // Innenabstand der Karte
+  var CX = SX + IN, CW = SW - 2*IN;   // Inhaltsbereich
+  var BAND_H = 52, STRIP_H = 58;
+  var BOTTOM = PAD + 48;              // Untergrenze für Inhalt
+
+  var PAGE_BG = "0.965 0.965 0.980",
+      SHEET   = "1 1 1",
+      NAVY    = "0.231 0.247 0.361",
+      ACC     = "0.286 0.565 0.722",
+      VIOLET  = "0.424 0.388 0.847",
+      STRIP   = "0.918 0.957 0.980",
+      ROW     = "0.969 0.976 0.988",
+      RULE    = "0.906 0.918 0.941",
+      INK     = "0.137 0.153 0.200",
+      MUTED   = "0.463 0.490 0.553";
+
+  var pages = [], cur = "", y = 0, firstPage = true;
+
+  function op(s){ cur += s + "\n"; }
+  function text(s, x, yy, size, bold, color){
+    op("BT /" + (bold?"F2":"F1") + " " + size + " Tf " + (color||INK) + " rg 1 0 0 1 " +
+       x.toFixed(2) + " " + yy.toFixed(2) + " Tm " + pdfStr(toWinAnsi(s)) + " Tj ET");
+  }
+  function textR(s, xRight, yy, size, bold, color){   /* rechtsbündig */
+    text(s, xRight - widthOf(toWinAnsi(s), bold, size), yy, size, bold, color);
+  }
+  function rect(x,yy,w,h,col){
+    op((col) + " rg " + x.toFixed(2) + " " + yy.toFixed(2) + " " + w.toFixed(2) + " " + h.toFixed(2) + " re f");
+  }
+  /* Rechteck mit einzeln wählbaren runden Ecken (tl,tr,br,bl) */
+  function rrect(x,yy,w,h,r,tl,tr,br,bl,col){
+    var k = 0.5523 * r;
+    var x2 = x + w, y2 = yy + h;
+    var s = col + " rg ";
+    s += (x + (bl?r:0)).toFixed(2) + " " + yy.toFixed(2) + " m ";
+    s += (x2 - (br?r:0)).toFixed(2) + " " + yy.toFixed(2) + " l ";
+    if (br) s += (x2-r+k).toFixed(2)+" "+yy.toFixed(2)+" "+x2.toFixed(2)+" "+(yy+r-k).toFixed(2)+" "+x2.toFixed(2)+" "+(yy+r).toFixed(2)+" c ";
+    s += x2.toFixed(2) + " " + (y2 - (tr?r:0)).toFixed(2) + " l ";
+    if (tr) s += x2.toFixed(2)+" "+(y2-r+k).toFixed(2)+" "+(x2-r+k).toFixed(2)+" "+y2.toFixed(2)+" "+(x2-r).toFixed(2)+" "+y2.toFixed(2)+" c ";
+    s += (x + (tl?r:0)).toFixed(2) + " " + y2.toFixed(2) + " l ";
+    if (tl) s += (x+r-k).toFixed(2)+" "+y2.toFixed(2)+" "+x.toFixed(2)+" "+(y2-r+k).toFixed(2)+" "+x.toFixed(2)+" "+(y2-r).toFixed(2)+" c ";
+    s += x.toFixed(2) + " " + (yy + (bl?r:0)).toFixed(2) + " l ";
+    if (bl) s += x.toFixed(2)+" "+(yy+r-k).toFixed(2)+" "+(x+r-k).toFixed(2)+" "+yy.toFixed(2)+" "+(x+r).toFixed(2)+" "+yy.toFixed(2)+" c ";
+    op(s + "h f");
+  }
+  function circle(cx, cy, r, col){
+    var k = 0.5523 * r;
+    op(col + " rg " + (cx-r).toFixed(2) + " " + cy.toFixed(2) + " m " +
+       (cx-r).toFixed(2)+" "+(cy+k).toFixed(2)+" "+(cx-k).toFixed(2)+" "+(cy+r).toFixed(2)+" "+cx.toFixed(2)+" "+(cy+r).toFixed(2)+" c " +
+       (cx+k).toFixed(2)+" "+(cy+r).toFixed(2)+" "+(cx+r).toFixed(2)+" "+(cy+k).toFixed(2)+" "+(cx+r).toFixed(2)+" "+cy.toFixed(2)+" c " +
+       (cx+r).toFixed(2)+" "+(cy-k).toFixed(2)+" "+(cx+k).toFixed(2)+" "+(cy-r).toFixed(2)+" "+cx.toFixed(2)+" "+(cy-r).toFixed(2)+" c " +
+       (cx-k).toFixed(2)+" "+(cy-r).toFixed(2)+" "+(cx-r).toFixed(2)+" "+(cy-k).toFixed(2)+" "+(cx-r).toFixed(2)+" "+cy.toFixed(2)+" c h f");
+  }
+  function hline(yy, col){
+    op((col||RULE) + " RG 0.7 w " + CX.toFixed(2) + " " + yy.toFixed(2) + " m " +
+       (CX+CW).toFixed(2) + " " + yy.toFixed(2) + " l S");
+  }
+
+  /* Seite abschließen: Karte + Hintergrund voranstellen, Fußzeile anhängen */
+  function finishPage(withBand, endY){
+    var sheetBottom = Math.max(endY - 22, PAD + 26);
+    var sheetTop = PH - PAD;
+    var bg = cur; cur = "";
+    rect(0, 0, PW, PH, PAGE_BG);
+    rrect(SX, sheetBottom, SW, sheetTop - sheetBottom, 12, 1,1,1,1, SHEET);
+    if (withBand) rrect(SX, sheetTop - BAND_H, SW, BAND_H, 12, 1,1,0,0, NAVY);
+    var prefix = cur; cur = "";
+    var fy = sheetBottom - 15;
+    if (d.datum) text(d.datum, CX, fy, 7.5, false, MUTED);
+    pages.push({ body: prefix + bg, footer: cur, fy: fy });
+  }
+
+  function startPage(first){
+    if (cur !== "") finishPage(firstPage, y);
+    firstPage = first;
+    cur = ""; y = PH - PAD;
+    if (first){
+      text("Individualkurs", CX, y - 25, 15, true, "1 1 1");
+      text("TRAININGSPROTOKOLL", CX, y - 40, 7.5, true, "0.72 0.76 0.85");
+      y -= BAND_H;
+      /* Datenstreifen */
+      rect(SX, y - STRIP_H, SW, STRIP_H, STRIP);
+      var items = [["Datum", d.datum], ["Reiter", d.reiter], ["Pferd", d.pferd]];
+      var colW = CW / 3;
+      for (var i=0;i<items.length;i++){
+        var x = CX + i*colW;
+        text(items[i][0].toUpperCase(), x, y - 21, 7, true, ACC);
+        var v = wrap(toWinAnsi(items[i][1] || "–"), true, 11.5, colW - 14);
+        text(v[0] + (v.length > 1 ? " …" : ""), x, y - 38, 11.5, true, INK);
+      }
+      y -= STRIP_H + 26;
+    } else {
+      y -= 30;
+    }
+  }
+  function need(h){ if (y - h < BOTTOM) startPage(false); }
+
+  /* Abschnittsüberschrift mit nummeriertem Kreis */
+  function head(n, title){
+    need(64);
+    circle(CX + 8, y - 9, 8, ACC);
+    var num = String(n);
+    text(num, CX + 8 - widthOf(toWinAnsi(num), true, 7.5)/2, y - 11.6, 7.5, true, "1 1 1");
+    text(title, CX + 24, y - 13, 11, true, NAVY);
+    y -= 24;
+    hline(y, RULE);
+    y -= 16;
+  }
+  /* Fließtext */
+  function prose(body){
+    var paras = toWinAnsi(body).split("\n");
+    for (var p=0;p<paras.length;p++){
+      if (paras[p].trim() === "") { y -= 6; continue; }
+      var lines = wrap(paras[p], false, 10.5, CW);
+      for (var i=0;i<lines.length;i++){
+        need(15);
+        text(lines[i], CX, y - 10.5, 10.5, false, INK);
+        y -= 15;
+      }
+      y -= 4;
+    }
+  }
+  /* Liste: jede Zeile eine dezent gestreifte Zeile, ohne Aufzählungszeichen */
+  function list(body){
+    var raw = toWinAnsi(body).split("\n"), idx = 0;
+    for (var p=0;p<raw.length;p++){
+      var t = raw[p].replace(/^\s*[-*•]\s*/, "").trim();
+      if (t === "") continue;
+      var lines = wrap(t, false, 10.5, CW - 24);
+      var h = lines.length * 14 + 11;
+      need(h);
+      if (idx % 2 === 0) rect(CX, y - h, CW, h, ROW);
+      for (var i=0;i<lines.length;i++) text(lines[i], CX + 12, y - 16 - i*14, 10.5, false, INK);
+      y -= h;
+      idx++;
+    }
+  }
+  function section(n, title, body, asList){
+    body = (body || "").replace(/[ \t]+$/gm, "").replace(/\n{3,}/g, "\n\n").trim();
+    if (!body) return;
+    head(n, title);
+    if (asList) list(body); else prose(body);
+    y -= 20;
+  }
+
+  startPage(true);
+  var n = 0;
+  if ((d.beobachtungen||"").trim()) section(++n, "Beobachtungen / Probleme", d.beobachtungen, false);
+  if ((d.ziele||"").trim())         section(++n, "Ziele", d.ziele, true);
+  if ((d.massnahmen||"").trim())    section(++n, "Maßnahmen / Übungen", d.massnahmen, true);
+  if ((d.notizen||"").trim())       section(++n, "Notizen", d.notizen, false);
+  finishPage(firstPage, y);
+
+  /* Seitenzahlen ergänzen (erst jetzt ist die Gesamtzahl bekannt) */
+  var streams = [];
+  for (var p=0;p<pages.length;p++){
+    cur = "";
+    if (pages.length > 1){
+      var s = (p+1) + " / " + pages.length;
+      textR(s, CX + CW, pages[p].fy, 7.5, false, MUTED);
+    }
+    streams.push(pages[p].body + pages[p].footer + cur);
+  }
+
+  /* ---- PDF-Objekte zusammensetzen ---- */
+  var objs = [];
+  var nPages = streams.length;
+  var FIRST_PAGE_OBJ = 5;
+  var kids = [];
+  for (var i=0;i<nPages;i++) kids.push((FIRST_PAGE_OBJ + i*2) + " 0 R");
+
+  objs[0] = "<< /Type /Catalog /Pages 2 0 R >>";
+  objs[1] = "<< /Type /Pages /Count " + nPages + " /Kids [" + kids.join(" ") + "] >>";
+  objs[2] = "<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica /Encoding /WinAnsiEncoding >>";
+  objs[3] = "<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica-Bold /Encoding /WinAnsiEncoding >>";
+  for (var i=0;i<nPages;i++){
+    objs[FIRST_PAGE_OBJ - 1 + i*2] =
+      "<< /Type /Page /Parent 2 0 R /MediaBox [0 0 " + PW + " " + PH + "]" +
+      " /Resources << /Font << /F1 3 0 R /F2 4 0 R >> >> /Contents " + (FIRST_PAGE_OBJ + i*2 + 1) + " 0 R >>";
+    objs[FIRST_PAGE_OBJ + i*2] =
+      "<< /Length " + streams[i].length + " >>\nstream\n" + streams[i] + "endstream";
+  }
+  var infoObj = objs.length + 1;
+  var titel = "Individualkurs – Trainingsprotokoll" + (d.pferd ? " – " + d.pferd : "") + (d.datum ? " (" + d.datum + ")" : "");
+  objs[infoObj-1] = "<< /Title " + pdfStr(toWinAnsi(titel)) +
+    " /Producer (Trainingsprotokoll)" +
+    " /CreationDate (" + pdfDate(d.now || new Date()) + ") >>";
+
+  var out = "%PDF-1.4\n%âãÏÓ\n";
+  var offsets = [];
+  for (var i=0;i<objs.length;i++){
+    offsets.push(out.length);
+    out += (i+1) + " 0 obj\n" + objs[i] + "\nendobj\n";
+  }
+  var xref = out.length;
+  out += "xref\n0 " + (objs.length+1) + "\n0000000000 65535 f \n";
+  for (var i=0;i<offsets.length;i++) out += ("0000000000" + offsets[i]).slice(-10) + " 00000 n \n";
+  out += "trailer\n<< /Size " + (objs.length+1) + " /Root 1 0 R /Info " + infoObj + " 0 R >>\n" +
+         "startxref\n" + xref + "\n%%EOF";
+
+  var bytes = new Uint8Array(out.length);
+  for (var i=0;i<out.length;i++) bytes[i] = out.charCodeAt(i) & 0xFF;
+  return bytes;
+}
+
+if (typeof module !== "undefined" && module.exports) module.exports = { buildProtokollPDF: buildProtokollPDF, wrap: wrap, toWinAnsi: toWinAnsi };
+</script>
+
+<script>
+/* ==========================================================================
+   Oberfläche: Speichern, Diktat, PDF erzeugen, teilen
+   ========================================================================== */
+(function(){
+  var FIELDS = ["datum","reiter","pferd","beobachtungen","ziele","massnahmen","notizen","empfaenger"];
+  var LABELS = {
+    beobachtungen: "Beobachtungen / Probleme",
+    ziele: "Ziele",
+    massnahmen: "Maßnahmen / Übungen",
+    notizen: "Notizen"
+  };
+  var STORE = "individualkurs-protokoll-v1";
+  var $ = function(id){ return document.getElementById(id); };
+
+  /* ---------- Speichern / Wiederherstellen ---------- */
+  var savedEl = $("saved"), savedTimer;
+  function load(){
+    var raw;
+    try { raw = localStorage.getItem(STORE); } catch(e){ return; }
+    if (!raw) return;
+    try {
+      var d = JSON.parse(raw);
+      FIELDS.forEach(function(f){ if (d[f] != null && $(f)) $(f).value = d[f]; });
+    } catch(e){}
+  }
+  function save(){
+    var d = {};
+    FIELDS.forEach(function(f){ d[f] = $(f).value; });
+    try { localStorage.setItem(STORE, JSON.stringify(d)); } catch(e){ return; }
+    savedEl.classList.add("on");
+    clearTimeout(savedTimer);
+    savedTimer = setTimeout(function(){ savedEl.classList.remove("on"); }, 1400);
+  }
+  FIELDS.forEach(function(f){ $(f).addEventListener("input", save); });
+
+  function today(){
+    var t = new Date();
+    return t.getFullYear() + "-" + ("0"+(t.getMonth()+1)).slice(-2) + "-" + ("0"+t.getDate()).slice(-2);
+  }
+  load();
+  if (!$("datum").value) $("datum").value = today();
+
+  function autogrow(el){
+    el.style.height = "auto";
+    el.style.height = Math.max(el.scrollHeight + 2, 104) + "px";
+  }
+  Array.prototype.forEach.call(document.querySelectorAll("textarea"), function(t){
+    t.addEventListener("input", function(){ autogrow(t); });
+    autogrow(t);
+  });
+
+  /* ---------- Toast ---------- */
+  var toastEl = $("toast"), toastTimer;
+  function toast(msg, ms){
+    toastEl.textContent = msg;
+    toastEl.classList.add("show");
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(function(){ toastEl.classList.remove("show"); }, ms || 3200);
+  }
+
+  /* ---------- Spracheingabe ---------- */
+  var MIC_SVG = '<svg viewBox="0 0 24 24"><path d="M12 15a3 3 0 0 0 3-3V6a3 3 0 0 0-6 0v6a3 3 0 0 0 3 3zm5-3a5 5 0 0 1-10 0H5a7 7 0 0 0 6 6.92V22h2v-3.08A7 7 0 0 0 19 12h-2z"/></svg>';
+  var SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+  var micButtons = Array.prototype.slice.call(document.querySelectorAll(".mic"));
+  var rec = null, activeBtn = null, baseText = "", finalText = "";
+
+  micButtons.forEach(function(b){ b.innerHTML = MIC_SVG; b.setAttribute("aria-pressed","false"); });
+
+  if (!SR){
+    micButtons.forEach(function(b){ b.style.display = "none"; });
+    $("michint").textContent = "Spracheingabe wird von diesem Browser nicht unterstützt – nutze einfach das Mikrofon deiner Handy-Tastatur.";
+  } else {
+    $("michint").textContent = "Mikrofon antippen und sprechen, zum Beenden nochmal antippen. Satzzeichen kannst du mitsprechen („Punkt“, „Komma“, „neue Zeile“).";
+  }
+
+  function stopRec(){ if (rec){ try { rec.stop(); } catch(e){} } }
+  function resetBtn(){
+    if (activeBtn) activeBtn.setAttribute("aria-pressed","false");
+    activeBtn = null; rec = null;
+  }
+  function startRec(btn){
+    var target = $(btn.getAttribute("data-for"));
+    rec = new SR();
+    rec.lang = "de-DE";
+    rec.continuous = true;
+    rec.interimResults = true;
+    baseText = target.value;
+    if (baseText && !/\s$/.test(baseText)) baseText += (target.tagName === "TEXTAREA" ? "\n" : " ");
+    finalText = "";
+    activeBtn = btn;
+    btn.setAttribute("aria-pressed","true");
+
+    rec.onresult = function(ev){
+      var interim = "";
+      for (var i = ev.resultIndex; i < ev.results.length; i++){
+        var txt = ev.results[i][0].transcript;
+        if (ev.results[i].isFinal) finalText += (finalText && !/\s$/.test(finalText) ? " " : "") + txt.trim();
+        else interim += txt;
+      }
+      target.value = baseText + finalText + (interim ? (finalText ? " " : "") + interim : "");
+      if (target.tagName === "TEXTAREA") autogrow(target);
+      save();
+    };
+    rec.onerror = function(ev){
+      if (ev.error === "not-allowed" || ev.error === "service-not-allowed")
+        toast("Mikrofon-Zugriff blockiert – bitte in den Browser-Einstellungen erlauben.", 4500);
+      else if (ev.error === "no-speech") toast("Nichts gehört – bitte nochmal versuchen.");
+      else if (ev.error !== "aborted") toast("Spracheingabe-Fehler: " + ev.error);
+    };
+    rec.onend = function(){ resetBtn(); };
+    try { rec.start(); }
+    catch(e){ resetBtn(); toast("Spracheingabe konnte nicht gestartet werden."); }
+  }
+  micButtons.forEach(function(btn){
+    btn.addEventListener("click", function(){
+      if (activeBtn === btn){ stopRec(); return; }
+      if (activeBtn){ stopRec(); setTimeout(function(){ startRec(btn); }, 250); return; }
+      startRec(btn);
+    });
+  });
+
+  /* ---------- Daten ---------- */
+  function deDate(iso){
+    if (!iso) return "";
+    var m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(iso);
+    return m ? m[3] + "." + m[2] + "." + m[1] : iso;
+  }
+  function data(){
+    return {
+      datum: deDate($("datum").value),
+      reiter: $("reiter").value.trim(),
+      pferd: $("pferd").value.trim(),
+      beobachtungen: $("beobachtungen").value,
+      ziele: $("ziele").value,
+      massnahmen: $("massnahmen").value,
+      notizen: $("notizen").value,
+      now: new Date()
+    };
+  }
+  function slug(s){
+    return (s || "").normalize("NFD").replace(/[̀-ͯ]/g,"")
+      .replace(/ß/g,"ss").replace(/[^A-Za-z0-9]+/g,"-").replace(/^-|-$/g,"");
+  }
+  function filename(d){
+    var parts = ["Protokoll"];
+    if (d.pferd) parts.push(slug(d.pferd));
+    if (d.reiter) parts.push(slug(d.reiter));
+    if ($("datum").value) parts.push($("datum").value);
+    return parts.filter(Boolean).join("_") + ".pdf";
+  }
+  function plainText(d){
+    var s = "Individualkurs – Trainingsprotokoll\n";
+    s += "Datum: " + (d.datum || "–") + "\nReiter: " + (d.reiter || "–") + "\nPferd: " + (d.pferd || "–") + "\n";
+    ["beobachtungen","ziele","massnahmen","notizen"].forEach(function(k){
+      if (d[k] && d[k].trim()) s += "\n" + LABELS[k] + ":\n" + d[k].trim() + "\n";
+    });
+    return s;
+  }
+  function makeBlob(d){ return new Blob([buildProtokollPDF(d)], { type: "application/pdf" }); }
+  function download(blob, name){
+    var url = URL.createObjectURL(blob);
+    var a = document.createElement("a");
+    a.href = url; a.download = name;
+    document.body.appendChild(a); a.click(); a.remove();
+    setTimeout(function(){ URL.revokeObjectURL(url); }, 60000);
+  }
+  function mailto(d){
+    var to = $("empfaenger").value.trim();
+    var subj = "Individualkurs Protokoll" + (d.pferd ? " – " + d.pferd : "") + (d.datum ? " – " + d.datum : "");
+    var body = plainText(d);
+    if (body.length > 1400) body = body.slice(0,1400) + "\n… (vollständig im angehängten PDF)";
+    body += "\n\n(Bitte das gespeicherte PDF anhängen.)";
+    location.href = "mailto:" + encodeURIComponent(to) +
+      "?subject=" + encodeURIComponent(subj) + "&body=" + encodeURIComponent(body);
+  }
+  function guard(d){
+    if (!d.reiter && !d.pferd && !d.beobachtungen.trim() && !d.ziele.trim() && !d.massnahmen.trim() && !d.notizen.trim()){
+      toast("Das Formular ist noch leer.");
+      return false;
+    }
+    return true;
+  }
+
+  /* ---------- Aktionen ---------- */
+  $("btn-send").addEventListener("click", function(){
+    stopRec();
+    var d = data();
+    if (!guard(d)) return;
+    var name = filename(d), blob, file;
+    try {
+      blob = makeBlob(d);
+      file = new File([blob], name, { type: "application/pdf" });
+    } catch(e){ toast("PDF konnte nicht erzeugt werden: " + e.message, 5000); return; }
+
+    if (navigator.canShare && navigator.share && navigator.canShare({ files: [file] })){
+      navigator.share({
+        files: [file],
+        title: "Individualkurs Protokoll" + (d.pferd ? " – " + d.pferd : ""),
+        text: plainText(d)
+      }).then(function(){ toast("Protokoll geteilt."); })
+        .catch(function(err){
+          if (err && err.name === "AbortError") return;
+          download(blob, name); toast("Teilen nicht möglich – PDF wurde gespeichert.", 4500);
+        });
+    } else {
+      download(blob, name);
+      toast("PDF gespeichert. Mail wird geöffnet – PDF dort anhängen.", 5000);
+      setTimeout(function(){ mailto(d); }, 900);
+    }
+  });
+
+  function saveOnly(){
+    stopRec();
+    var d = data();
+    if (!guard(d)) return;
+    download(makeBlob(d), filename(d));
+    toast("PDF gespeichert.");
+  }
+  $("btn-save").addEventListener("click", saveOnly);
+  $("btn-save2").addEventListener("click", saveOnly);
+
+  $("btn-preview").addEventListener("click", function(){
+    stopRec();
+    var blob = makeBlob(data());
+    var url = URL.createObjectURL(blob);
+    var w = window.open(url, "_blank");
+    if (!w) { download(blob, filename(data())); toast("Pop-up blockiert – PDF wurde stattdessen gespeichert."); }
+    setTimeout(function(){ URL.revokeObjectURL(url); }, 60000);
+  });
+
+  $("btn-clear").addEventListener("click", function(){
+    if (!confirm("Alle Eingaben löschen? (E-Mail-Empfänger bleibt erhalten)")) return;
+    ["reiter","pferd","beobachtungen","ziele","massnahmen","notizen"].forEach(function(f){ $(f).value = ""; });
+    $("datum").value = today();
+    Array.prototype.forEach.call(document.querySelectorAll("textarea"), autogrow);
+    save();
+    toast("Formular geleert.");
+  });
+
+  window.addEventListener("beforeunload", save);
+
+  /* Offline-Betrieb, nur wenn die Seite von einem Server kommt */
+  if ("serviceWorker" in navigator && /^https?:$/.test(location.protocol)) {
+    window.addEventListener("load", function(){
+      navigator.serviceWorker.register("sw.js").catch(function(){});
+    });
+  }
+})();
+</script>
+</body>
+</html>
