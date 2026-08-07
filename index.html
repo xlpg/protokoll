@@ -124,6 +124,11 @@ input[type=date]{appearance:none}
 .saved.on{opacity:1}
 .saved i{width:5px;height:5px;border-radius:50%;background:var(--accent);display:block}
 .ver{text-align:center;font-size:.7rem;color:var(--muted);opacity:.65;padding:2px 0 0}
+#dbgbox{
+  position:fixed;left:8px;right:8px;bottom:84px;z-index:50;max-height:38vh;overflow:auto;
+  margin:0;padding:8px 10px;border-radius:10px;background:rgba(18,21,26,.94);color:#9fe6c8;
+  font:11px/1.35 ui-monospace,Menlo,Consolas,monospace;white-space:pre-wrap;word-break:break-word;
+}
 
 #toast{
   position:fixed;left:50%;transform:translateX(-50%) translateY(8px);bottom:104px;z-index:40;
@@ -497,7 +502,7 @@ if (typeof module !== "undefined" && module.exports) module.exports = { buildPro
     notizen: "Notizen"
   };
   var STORE = "individualkurs-protokoll-v1";
-  var APP_VERSION = "3 · 07.08.2026";        // bei jeder Änderung hochzählen
+  var APP_VERSION = "4 · 07.08.2026";        // bei jeder Änderung hochzählen
   var $ = function(id){ return document.getElementById(id); };
   $("ver").textContent = "Version " + APP_VERSION;
 
@@ -551,7 +556,8 @@ if (typeof module !== "undefined" && module.exports) module.exports = { buildPro
   var MIC_SVG = '<svg viewBox="0 0 24 24"><path d="M12 15a3 3 0 0 0 3-3V6a3 3 0 0 0-6 0v6a3 3 0 0 0 3 3zm5-3a5 5 0 0 1-10 0H5a7 7 0 0 0 6 6.92V22h2v-3.08A7 7 0 0 0 19 12h-2z"/></svg>';
   var SR = window.SpeechRecognition || window.webkitSpeechRecognition;
   var micButtons = Array.prototype.slice.call(document.querySelectorAll(".mic"));
-  var rec = null, activeBtn = null, baseText = "", committed = "", wantListening = false, restarts = 0;
+  var session = null, activeBtn = null, wantListening = false;
+  var baseText = "", leerlauf = 0, letzterSatz = "";
 
   /* zwei Textstücke mit genau einem Leerzeichen verbinden */
   function glue(a, b){
@@ -559,6 +565,30 @@ if (typeof module !== "undefined" && module.exports) module.exports = { buildPro
     if (!b) return a;
     if (!a) return b;
     return /\s$/.test(a) ? a + b : a + " " + b;
+  }
+  /* Vergleichsform, um Wiederholungen zu erkennen */
+  function norm(s){
+    return s.toLowerCase().replace(/[^a-zäöüß0-9 ]+/g, " ").replace(/\s+/g, " ").trim();
+  }
+  /* Nach einem Neustart erkennt Android denselben Ton gelegentlich erneut.
+     Eine direkt anschließende, wortgleiche Wiederholung gilt als Dublette. */
+  function istWiederholung(satz){
+    satz = (satz || "").trim();
+    return !!letzterSatz && satz.length > 6 && norm(satz) === norm(letzterSatz);
+  }
+
+  /* Diagnose-Ansicht: Seite mit ?debug=1 aufrufen */
+  var DEBUG = /[?&]debug=1/.test(location.search), dbgBox = null;
+  function dbg(){
+    if (!DEBUG) return;
+    if (!dbgBox){
+      dbgBox = document.createElement("pre");
+      dbgBox.id = "dbgbox";
+      document.body.appendChild(dbgBox);
+    }
+    var t = new Date().toTimeString().slice(0,8);
+    dbgBox.textContent = (t + "  " + Array.prototype.slice.call(arguments).join("  |  ") +
+                          "\n" + dbgBox.textContent).slice(0, 6000);
   }
 
   micButtons.forEach(function(b){ b.innerHTML = MIC_SVG; b.setAttribute("aria-pressed","false"); });
@@ -572,44 +602,45 @@ if (typeof module !== "undefined" && module.exports) module.exports = { buildPro
 
   function stopRec(){
     wantListening = false;
-    if (rec){ try { rec.stop(); } catch(e){} }
+    if (session){ try { session.rec.stop(); } catch(e){} }
   }
   function resetBtn(){
     if (activeBtn) activeBtn.setAttribute("aria-pressed","false");
-    activeBtn = null; rec = null; wantListening = false;
+    activeBtn = null; session = null; wantListening = false;
   }
-  function startRec(btn){
-    var target = $(btn.getAttribute("data-for"));
+
+  /* Ein Sprechabschnitt. Android beendet die Erkennung nach jeder Sprechpause;
+     für den nächsten Abschnitt wird bewusst eine NEUE Instanz erzeugt – beim
+     Neustart derselben Instanz behält Android die alte Ergebnisliste, wodurch
+     bereits übernommene Sätze ein zweites und drittes Mal ankamen. */
+  function startSession(btn, target){
     var r = new SR();
     r.lang = "de-DE";
     r.continuous = true;
     r.interimResults = true;
-    rec = r; activeBtn = btn; wantListening = true; restarts = 0;
-    baseText = target.value;
-    if (baseText && !/\s$/.test(baseText)) baseText += (target.tagName === "TEXTAREA" ? "\n" : " ");
-    committed = baseText;
-    var lastInterim = "";
-    btn.setAttribute("aria-pressed","true");
+    var s = { rec: r, fin: "", interim: "" };
+    session = s;
 
-    /* Der Text wird bei jedem Ereignis komplett aus ev.results neu aufgebaut.
-       Nur so bleibt es korrekt, wenn Android dieselben (Zwischen-)Ergebnisse
-       mehrfach ausliefert – sonst landen Wörter doppelt im Feld. */
     r.onresult = function(ev){
-      if (rec !== r) return;                        // Ereignis einer alten Sitzung
-      var fin = "", interim = "";
+      if (session !== s) return;                    // Ereignis eines alten Abschnitts
+      var fin = "", interim = "", roh = [];
       for (var i = 0; i < ev.results.length; i++){
         var t = ev.results[i][0].transcript;
         if (ev.results[i].isFinal) fin = glue(fin, t); else interim = glue(interim, t);
+        if (DEBUG) roh.push(i + (ev.results[i].isFinal ? "F" : "z") + ":" + t);
       }
-      committed = glue(baseText, fin);
-      lastInterim = interim;
-      target.value = glue(committed, interim);
+      dbg("ergebnis idx=" + ev.resultIndex, roh.join(" ‖ "));
+      s.fin = fin; s.interim = interim;              // Abschnittstext neu aufbauen, nie anhängen
+      var zeige = istWiederholung(fin) ? "" : fin;   // Dublette gar nicht erst anzeigen
+      target.value = glue(glue(baseText, zeige), interim);
       if (target.tagName === "TEXTAREA") autogrow(target);
       save();
     };
+
     r.onerror = function(ev){
-      if (rec !== r) return;
-      if (ev.error === "no-speech") return;         // nur eine Sprechpause
+      if (session !== s) return;
+      dbg("fehler", ev.error);
+      if (ev.error === "no-speech") return;          // nur eine Sprechpause
       if (ev.error === "not-allowed" || ev.error === "service-not-allowed"){
         wantListening = false;
         toast("Mikrofon-Zugriff blockiert – bitte in den Browser-Einstellungen erlauben.", 4500);
@@ -618,23 +649,41 @@ if (typeof module !== "undefined" && module.exports) module.exports = { buildPro
         toast("Spracheingabe-Fehler: " + ev.error);
       }
     };
-    /* Android beendet die Erkennung nach jeder Sprechpause – dann einfach weiterlaufen */
+
     r.onend = function(){
-      if (rec !== r) return;
-      if (committed === baseText && lastInterim) committed = glue(baseText, lastInterim);
-      lastInterim = "";
-      if (wantListening && restarts < 40){
-        restarts++;
-        baseText = committed;                       // offene Zwischenergebnisse verwerfen
-        try { r.start(); return; } catch(e){}
+      if (session !== s) return;
+      var satz = (s.fin || s.interim || "").trim();
+      if (satz){
+        if (istWiederholung(satz)){
+          dbg("wiederholung verworfen", satz);
+        } else {
+          baseText = glue(baseText, satz);
+          letzterSatz = satz;
+        }
+        leerlauf = 0;
+      } else {
+        leerlauf++;
       }
-      target.value = committed;
+      dbg("abschnitt ende", "satz=" + satz, "leerlauf=" + leerlauf);
+      target.value = baseText;
       if (target.tagName === "TEXTAREA") autogrow(target);
       save();
+      if (wantListening && leerlauf < 15){ startSession(btn, target); return; }
       resetBtn();
     };
-    try { r.start(); }
-    catch(e){ resetBtn(); toast("Spracheingabe konnte nicht gestartet werden."); }
+
+    try { r.start(); dbg("abschnitt start"); }
+    catch(e){ dbg("startfehler", e.message); resetBtn(); toast("Spracheingabe konnte nicht gestartet werden."); }
+  }
+
+  function startRec(btn){
+    var target = $(btn.getAttribute("data-for"));
+    activeBtn = btn; wantListening = true; leerlauf = 0; letzterSatz = "";
+    baseText = target.value;
+    if (baseText && !/\s$/.test(baseText)) baseText += (target.tagName === "TEXTAREA" ? "\n" : " ");
+    btn.setAttribute("aria-pressed","true");
+    dbg("diktat start", btn.getAttribute("data-for"));
+    startSession(btn, target);
   }
   micButtons.forEach(function(btn){
     btn.addEventListener("click", function(){
