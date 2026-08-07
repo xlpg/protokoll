@@ -123,6 +123,7 @@ input[type=date]{appearance:none}
 .saved{display:flex;align-items:center;justify-content:center;gap:7px;font-size:.75rem;color:var(--muted);padding:6px 0 0;opacity:0;transition:opacity .3s}
 .saved.on{opacity:1}
 .saved i{width:5px;height:5px;border-radius:50%;background:var(--accent);display:block}
+.ver{text-align:center;font-size:.7rem;color:var(--muted);opacity:.65;padding:2px 0 0}
 
 #toast{
   position:fixed;left:50%;transform:translateX(-50%) translateY(8px);bottom:104px;z-index:40;
@@ -188,6 +189,7 @@ input[type=date]{appearance:none}
   <button type="button" id="btn-clear">Leeren</button>
 </div>
 <div class="saved" id="saved"><i></i>gespeichert</div>
+<div class="ver" id="ver"></div>
 
 <div class="actionbar"><div class="inner">
   <button class="btn btn-primary" id="btn-send" type="button">
@@ -495,7 +497,9 @@ if (typeof module !== "undefined" && module.exports) module.exports = { buildPro
     notizen: "Notizen"
   };
   var STORE = "individualkurs-protokoll-v1";
+  var APP_VERSION = "3 · 07.08.2026";        // bei jeder Änderung hochzählen
   var $ = function(id){ return document.getElementById(id); };
+  $("ver").textContent = "Version " + APP_VERSION;
 
   /* ---------- Speichern / Wiederherstellen ---------- */
   var savedEl = $("saved"), savedTimer;
@@ -760,11 +764,23 @@ if (typeof module !== "undefined" && module.exports) module.exports = { buildPro
 
   window.addEventListener("beforeunload", save);
 
-  /* Offline-Betrieb, nur wenn die Seite von einem Server kommt */
+  /* Offline-Betrieb und automatische Aktualisierung,
+     nur wenn die Seite von einem Server ausgeliefert wird */
   if ("serviceWorker" in navigator && /^https?:$/.test(location.protocol)) {
+    var hatteController = !!navigator.serviceWorker.controller;
     window.addEventListener("load", function(){
-      navigator.serviceWorker.register("sw.js").catch(function(){});
+      navigator.serviceWorker.register("sw.js")
+        .then(function(reg){ reg.update(); })
+        .catch(function(){});
     });
+    if (hatteController) {
+      var laedtNeu = false;
+      navigator.serviceWorker.addEventListener("controllerchange", function(){
+        if (laedtNeu) return;              /* neue Fassung übernimmt: einmal neu laden */
+        laedtNeu = true;
+        location.reload();
+      });
+    }
   }
 })();
 </script>

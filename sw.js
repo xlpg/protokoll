@@ -1,7 +1,8 @@
 /* Service Worker: macht die App offline nutzbar.
-   Seiten-Aufrufe kommen aus dem Netz (damit Änderungen sofort ankommen)
-   und fallen offline auf die gespeicherte Version zurück. */
-const CACHE = "protokoll-v1";
+   Seiten-Aufrufe kommen frisch aus dem Netz (unter Umgehung des Browser-Caches),
+   damit Änderungen sofort ankommen, und fallen offline auf die gespeicherte
+   Version zurück. */
+const CACHE = "protokoll-v2";
 const ASSETS = [
   "./",
   "./index.html",
@@ -33,10 +34,13 @@ self.addEventListener("fetch", (e) => {
 
   if (req.mode === "navigate") {
     e.respondWith(
-      fetch(req)
+      fetch(req.url, { cache: "no-store" })          // Browser-Cache übergehen
         .then((res) => {
           const copy = res.clone();
-          caches.open(CACHE).then((c) => c.put("./index.html", copy));
+          caches.open(CACHE).then((c) => {
+            c.put("./index.html", copy.clone());
+            c.put("./", copy);
+          });
           return res;
         })
         .catch(() => caches.match("./index.html"))
