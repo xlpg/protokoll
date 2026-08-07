@@ -502,7 +502,7 @@ if (typeof module !== "undefined" && module.exports) module.exports = { buildPro
     notizen: "Notizen"
   };
   var STORE = "individualkurs-protokoll-v1";
-  var APP_VERSION = "4 · 07.08.2026";        // bei jeder Änderung hochzählen
+  var APP_VERSION = "5 · 07.08.2026";        // bei jeder Änderung hochzählen
   var $ = function(id){ return document.getElementById(id); };
   $("ver").textContent = "Version " + APP_VERSION;
 
@@ -556,8 +556,10 @@ if (typeof module !== "undefined" && module.exports) module.exports = { buildPro
   var MIC_SVG = '<svg viewBox="0 0 24 24"><path d="M12 15a3 3 0 0 0 3-3V6a3 3 0 0 0-6 0v6a3 3 0 0 0 3 3zm5-3a5 5 0 0 1-10 0H5a7 7 0 0 0 6 6.92V22h2v-3.08A7 7 0 0 0 19 12h-2z"/></svg>';
   var SR = window.SpeechRecognition || window.webkitSpeechRecognition;
   var micButtons = Array.prototype.slice.call(document.querySelectorAll(".mic"));
-  var session = null, activeBtn = null, wantListening = false;
-  var baseText = "", leerlauf = 0, letzterSatz = "";
+  var session = null, activeBtn = null, wantListening = false, leerlauf = 0;
+  /* festText = alles Festgeschriebene ohne den letzten Abschnitt,
+     letzterSatz = der zuletzt erkannte Abschnitt (kann noch ersetzt werden) */
+  var festText = "", letzterSatz = "";
 
   /* zwei Textstücke mit genau einem Leerzeichen verbinden */
   function glue(a, b){
@@ -570,11 +572,25 @@ if (typeof module !== "undefined" && module.exports) module.exports = { buildPro
   function norm(s){
     return s.toLowerCase().replace(/[^a-zäöüß0-9 ]+/g, " ").replace(/\s+/g, " ").trim();
   }
-  /* Nach einem Neustart erkennt Android denselben Ton gelegentlich erneut.
-     Eine direkt anschließende, wortgleiche Wiederholung gilt als Dublette. */
-  function istWiederholung(satz){
-    satz = (satz || "").trim();
-    return !!letzterSatz && satz.length > 6 && norm(satz) === norm(letzterSatz);
+  /* Gehört der Abschnitt zur selben Äußerung wie der zuletzt erkannte?
+     Trifft zu, wenn er ihn wörtlich fortsetzt – oder ihn (bei längeren
+     Texten) exakt wiederholt, was nach einem Neustart vorkommt. */
+  function erweitertLetzten(satz){
+    if (!letzterSatz) return false;
+    var a = norm(satz), b = norm(letzterSatz);
+    if (a === b) return satz.length > 6;          // kurze Wörter dürfen sich wiederholen
+    return a.indexOf(b) === 0;
+  }
+  /* Feld neu zeichnen: fester Text + letzter Abschnitt + laufender Abschnitt */
+  function zeichne(target, laufend){
+    var wert;
+    if (laufend && erweitertLetzten(laufend))
+      wert = glue(festText, laufend.length >= letzterSatz.length ? laufend : letzterSatz);
+    else
+      wert = glue(glue(festText, letzterSatz), laufend);
+    target.value = wert;
+    if (target.tagName === "TEXTAREA") autogrow(target);
+    save();
   }
 
   /* Diagnose-Ansicht: Seite mit ?debug=1 aufrufen */
@@ -618,23 +634,28 @@ if (typeof module !== "undefined" && module.exports) module.exports = { buildPro
     r.lang = "de-DE";
     r.continuous = true;
     r.interimResults = true;
-    var s = { rec: r, fin: "", interim: "" };
+    var s = { rec: r, text: "" };
     session = s;
 
     r.onresult = function(ev){
       if (session !== s) return;                    // Ereignis eines alten Abschnitts
-      var fin = "", interim = "", roh = [];
+      var teile = [], roh = [];
       for (var i = 0; i < ev.results.length; i++){
-        var t = ev.results[i][0].transcript;
-        if (ev.results[i].isFinal) fin = glue(fin, t); else interim = glue(interim, t);
+        var t = (ev.results[i][0].transcript || "").trim();
         if (DEBUG) roh.push(i + (ev.results[i].isFinal ? "F" : "z") + ":" + t);
+        if (!t) continue;
+        var vor = teile.length ? teile[teile.length - 1] : "";
+        /* Manche Geräte liefern jedes Zwischenergebnis als EIGENEN Eintrag
+           ("kommt", "kommt jetzt", "kommt jetzt jedes", …). Ist ein Eintrag die
+           Verlängerung des vorigen, ersetzt er ihn – sonst würde alles addiert. */
+        if (vor && (norm(t).indexOf(norm(vor)) === 0 || norm(vor).indexOf(norm(t)) === 0))
+          teile[teile.length - 1] = t;
+        else
+          teile.push(t);
       }
-      dbg("ergebnis idx=" + ev.resultIndex, roh.join(" ‖ "));
-      s.fin = fin; s.interim = interim;              // Abschnittstext neu aufbauen, nie anhängen
-      var zeige = istWiederholung(fin) ? "" : fin;   // Dublette gar nicht erst anzeigen
-      target.value = glue(glue(baseText, zeige), interim);
-      if (target.tagName === "TEXTAREA") autogrow(target);
-      save();
+      s.text = teile.join(" ");
+      dbg("ergebnis idx=" + ev.resultIndex, roh.join(" ‖ "), "-> " + s.text);
+      zeichne(target, s.text);
     };
 
     r.onerror = function(ev){
@@ -652,12 +673,15 @@ if (typeof module !== "undefined" && module.exports) module.exports = { buildPro
 
     r.onend = function(){
       if (session !== s) return;
-      var satz = (s.fin || s.interim || "").trim();
+      var satz = (s.text || "").trim();
       if (satz){
-        if (istWiederholung(satz)){
-          dbg("wiederholung verworfen", satz);
+        if (erweitertLetzten(satz)){
+          /* Derselbe Sprechabschnitt, nur vollständiger erkannt: ersetzen.
+             Ist er nicht länger, war es eine reine Wiederholung -> verwerfen. */
+          if (satz.length > letzterSatz.length) letzterSatz = satz;
+          else dbg("wiederholung verworfen", satz);
         } else {
-          baseText = glue(baseText, satz);
+          festText = glue(festText, letzterSatz);
           letzterSatz = satz;
         }
         leerlauf = 0;
@@ -665,9 +689,7 @@ if (typeof module !== "undefined" && module.exports) module.exports = { buildPro
         leerlauf++;
       }
       dbg("abschnitt ende", "satz=" + satz, "leerlauf=" + leerlauf);
-      target.value = baseText;
-      if (target.tagName === "TEXTAREA") autogrow(target);
-      save();
+      zeichne(target, "");
       if (wantListening && leerlauf < 15){ startSession(btn, target); return; }
       resetBtn();
     };
@@ -679,8 +701,8 @@ if (typeof module !== "undefined" && module.exports) module.exports = { buildPro
   function startRec(btn){
     var target = $(btn.getAttribute("data-for"));
     activeBtn = btn; wantListening = true; leerlauf = 0; letzterSatz = "";
-    baseText = target.value;
-    if (baseText && !/\s$/.test(baseText)) baseText += (target.tagName === "TEXTAREA" ? "\n" : " ");
+    festText = target.value;
+    if (festText && !/\s$/.test(festText)) festText += (target.tagName === "TEXTAREA" ? "\n" : " ");
     btn.setAttribute("aria-pressed","true");
     dbg("diktat start", btn.getAttribute("data-for"));
     startSession(btn, target);
@@ -825,7 +847,7 @@ if (typeof module !== "undefined" && module.exports) module.exports = { buildPro
     if (hatteController) {
       var laedtNeu = false;
       navigator.serviceWorker.addEventListener("controllerchange", function(){
-        if (laedtNeu) return;              /* neue Fassung übernimmt: einmal neu laden */
+        if (laedtNeu) return;
         laedtNeu = true;
         location.reload();
       });
