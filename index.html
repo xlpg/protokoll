@@ -547,7 +547,15 @@ if (typeof module !== "undefined" && module.exports) module.exports = { buildPro
   var MIC_SVG = '<svg viewBox="0 0 24 24"><path d="M12 15a3 3 0 0 0 3-3V6a3 3 0 0 0-6 0v6a3 3 0 0 0 3 3zm5-3a5 5 0 0 1-10 0H5a7 7 0 0 0 6 6.92V22h2v-3.08A7 7 0 0 0 19 12h-2z"/></svg>';
   var SR = window.SpeechRecognition || window.webkitSpeechRecognition;
   var micButtons = Array.prototype.slice.call(document.querySelectorAll(".mic"));
-  var rec = null, activeBtn = null, baseText = "", finalText = "";
+  var rec = null, activeBtn = null, baseText = "", committed = "", wantListening = false, restarts = 0;
+
+  /* zwei Textstücke mit genau einem Leerzeichen verbinden */
+  function glue(a, b){
+    b = b.replace(/^\s+/, "");
+    if (!b) return a;
+    if (!a) return b;
+    return /\s$/.test(a) ? a + b : a + " " + b;
+  }
 
   micButtons.forEach(function(b){ b.innerHTML = MIC_SVG; b.setAttribute("aria-pressed","false"); });
 
@@ -555,45 +563,73 @@ if (typeof module !== "undefined" && module.exports) module.exports = { buildPro
     micButtons.forEach(function(b){ b.style.display = "none"; });
     $("michint").textContent = "Spracheingabe wird von diesem Browser nicht unterstützt – nutze einfach das Mikrofon deiner Handy-Tastatur.";
   } else {
-    $("michint").textContent = "Mikrofon antippen und sprechen, zum Beenden nochmal antippen. Satzzeichen kannst du mitsprechen („Punkt“, „Komma“, „neue Zeile“).";
+    $("michint").textContent = "Mikrofon antippen und sprechen – es läuft auch über Sprechpausen hinweg weiter, bis du nochmal antippst. Satzzeichen kannst du mitsprechen („Punkt“, „Komma“, „neue Zeile“).";
   }
 
-  function stopRec(){ if (rec){ try { rec.stop(); } catch(e){} } }
+  function stopRec(){
+    wantListening = false;
+    if (rec){ try { rec.stop(); } catch(e){} }
+  }
   function resetBtn(){
     if (activeBtn) activeBtn.setAttribute("aria-pressed","false");
-    activeBtn = null; rec = null;
+    activeBtn = null; rec = null; wantListening = false;
   }
   function startRec(btn){
     var target = $(btn.getAttribute("data-for"));
-    rec = new SR();
-    rec.lang = "de-DE";
-    rec.continuous = true;
-    rec.interimResults = true;
+    var r = new SR();
+    r.lang = "de-DE";
+    r.continuous = true;
+    r.interimResults = true;
+    rec = r; activeBtn = btn; wantListening = true; restarts = 0;
     baseText = target.value;
     if (baseText && !/\s$/.test(baseText)) baseText += (target.tagName === "TEXTAREA" ? "\n" : " ");
-    finalText = "";
-    activeBtn = btn;
+    committed = baseText;
+    var lastInterim = "";
     btn.setAttribute("aria-pressed","true");
 
-    rec.onresult = function(ev){
-      var interim = "";
-      for (var i = ev.resultIndex; i < ev.results.length; i++){
-        var txt = ev.results[i][0].transcript;
-        if (ev.results[i].isFinal) finalText += (finalText && !/\s$/.test(finalText) ? " " : "") + txt.trim();
-        else interim += txt;
+    /* Der Text wird bei jedem Ereignis komplett aus ev.results neu aufgebaut.
+       Nur so bleibt es korrekt, wenn Android dieselben (Zwischen-)Ergebnisse
+       mehrfach ausliefert – sonst landen Wörter doppelt im Feld. */
+    r.onresult = function(ev){
+      if (rec !== r) return;                        // Ereignis einer alten Sitzung
+      var fin = "", interim = "";
+      for (var i = 0; i < ev.results.length; i++){
+        var t = ev.results[i][0].transcript;
+        if (ev.results[i].isFinal) fin = glue(fin, t); else interim = glue(interim, t);
       }
-      target.value = baseText + finalText + (interim ? (finalText ? " " : "") + interim : "");
+      committed = glue(baseText, fin);
+      lastInterim = interim;
+      target.value = glue(committed, interim);
       if (target.tagName === "TEXTAREA") autogrow(target);
       save();
     };
-    rec.onerror = function(ev){
-      if (ev.error === "not-allowed" || ev.error === "service-not-allowed")
+    r.onerror = function(ev){
+      if (rec !== r) return;
+      if (ev.error === "no-speech") return;         // nur eine Sprechpause
+      if (ev.error === "not-allowed" || ev.error === "service-not-allowed"){
+        wantListening = false;
         toast("Mikrofon-Zugriff blockiert – bitte in den Browser-Einstellungen erlauben.", 4500);
-      else if (ev.error === "no-speech") toast("Nichts gehört – bitte nochmal versuchen.");
-      else if (ev.error !== "aborted") toast("Spracheingabe-Fehler: " + ev.error);
+      } else if (ev.error !== "aborted"){
+        wantListening = false;
+        toast("Spracheingabe-Fehler: " + ev.error);
+      }
     };
-    rec.onend = function(){ resetBtn(); };
-    try { rec.start(); }
+    /* Android beendet die Erkennung nach jeder Sprechpause – dann einfach weiterlaufen */
+    r.onend = function(){
+      if (rec !== r) return;
+      if (committed === baseText && lastInterim) committed = glue(baseText, lastInterim);
+      lastInterim = "";
+      if (wantListening && restarts < 40){
+        restarts++;
+        baseText = committed;                       // offene Zwischenergebnisse verwerfen
+        try { r.start(); return; } catch(e){}
+      }
+      target.value = committed;
+      if (target.tagName === "TEXTAREA") autogrow(target);
+      save();
+      resetBtn();
+    };
+    try { r.start(); }
     catch(e){ resetBtn(); toast("Spracheingabe konnte nicht gestartet werden."); }
   }
   micButtons.forEach(function(btn){
